@@ -1,0 +1,25 @@
+# Binarios y compilación .NET
+**/bin/
+**/obj/
+
+# Visual Studio y archivos locales de usuario
+.vs/
+*.user
+**/*.user
+*.suo
+**/*.suo
+
+# Control de versiones
+.git/
+.gitignore
+
+# Evidencias, logs y respaldos pesados
+capturas/
+logs/
+*.bak
+**/*.bak
+
+# Secretos y configuración local
+.env
+appsettings.Development.json
+**/appsettings.Development.json

@@ -12,7 +12,7 @@ public class ServicioAutenticacion : IServicioAutenticacion
 {
     private const int MaxIntentos = 5;
     private const int MinutosBloqueo = 15;
-    private const string MensajeGenericoError = "Credenciales inválidas o cuenta bloqueada temporalmente.";
+    private const string MensajeCredencialesInvalidas = "Correo o contraseña incorrectos.";
 
     private readonly IRepositorio<Usuario> _repoUsuario;
     private readonly IRepositorio<Bitacora> _repoBitacora;
@@ -34,7 +34,7 @@ public class ServicioAutenticacion : IServicioAutenticacion
     public async Task<ResultadoOperacion<Usuario>> LoginAsync(string correo, string clave)
     {
         if (string.IsNullOrWhiteSpace(correo) || string.IsNullOrWhiteSpace(clave))
-            return ResultadoOperacion<Usuario>.Error(MensajeGenericoError);
+            return ResultadoOperacion<Usuario>.Error(MensajeCredencialesInvalidas);
 
         var correoNormalizado = correo.Trim().ToLowerInvariant();
 
@@ -51,7 +51,7 @@ public class ServicioAutenticacion : IServicioAutenticacion
                 "Usuario",
                 usuario?.Id.ToString(),
                 $"Intento fallido de inicio de sesión para correo '{correoNormalizado}' (inexistente o inactivo).");
-            return ResultadoOperacion<Usuario>.Error(MensajeGenericoError);
+            return ResultadoOperacion<Usuario>.Error(MensajeCredencialesInvalidas);
         }
 
         // [#10] Si el bloqueo ya expiró, reiniciar intentos antes de evaluar la contraseña
@@ -64,13 +64,15 @@ public class ServicioAutenticacion : IServicioAutenticacion
 
         if (usuario.EstaBloqueado())
         {
+            var minutosRestantes = Math.Max(1, (int)Math.Ceiling((usuario.BloqueadoHasta!.Value - DateTime.Now).TotalMinutes));
             await _bitacora.RegistrarAsync(
                 usuario.Id,
                 "IntentoLoginFallido",
                 "Usuario",
                 usuario.Id.ToString(),
                 $"Intento de inicio de sesión rechazado: cuenta bloqueada hasta {usuario.BloqueadoHasta:dd/MM/yyyy HH:mm}.");
-            return ResultadoOperacion<Usuario>.Error(MensajeGenericoError);
+            return ResultadoOperacion<Usuario>.Error(
+                $"Cuenta bloqueada temporalmente por múltiples intentos fallidos. Intenta nuevamente en {minutosRestantes} minuto(s).");
         }
 
         bool claveValida = _hash.Verificar(clave, usuario.PasswordHash);
@@ -97,6 +99,9 @@ public class ServicioAutenticacion : IServicioAutenticacion
                     "Usuario",
                     usuario.Id.ToString(),
                     $"Cuenta bloqueada {MinutosBloqueo} minutos por {MaxIntentos} intentos fallidos.");
+
+                return ResultadoOperacion<Usuario>.Error(
+                    $"Has superado el máximo de {MaxIntentos} intentos fallidos. Tu cuenta ha sido bloqueada temporalmente por {MinutosBloqueo} minutos.");
             }
             else
             {
@@ -109,7 +114,7 @@ public class ServicioAutenticacion : IServicioAutenticacion
                     $"Contraseña incorrecta (intento {usuario.IntentosFallidos} de {MaxIntentos}).");
             }
 
-            return ResultadoOperacion<Usuario>.Error(MensajeGenericoError);
+            return ResultadoOperacion<Usuario>.Error(MensajeCredencialesInvalidas);
         }
 
         usuario.IntentosFallidos = 0;
