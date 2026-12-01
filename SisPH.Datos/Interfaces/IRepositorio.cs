@@ -13,4 +13,5 @@ public interface IRepositorio<T> where T : class
     Task AgregarAsync(T entidad);
     Task AgregarVariasAsync(IEnumerable<T> entidades);
     Task ModificarAsync(T entidad);
+    Task ActualizarEstadosAsync(CancellationToken cancellationToken = default);
 }

@@ -20,4 +20,5 @@ public interface IServicioCuotas
     Task<ResultadoOperacion> GenerarCuotasAsync(string periodo, decimal presupuesto, TipoCuota tipo, DateTime? vence, int adminId);
     decimal ObtenerPorcentajeRecargoMora();
     Task<ResultadoOperacion> ActualizarEstadosYRecargosAsync(decimal? porcentajeRecargo = null, int? usuarioId = null);
+    Task ActualizarEstadosAsync(CancellationToken cancellationToken = default);
 }

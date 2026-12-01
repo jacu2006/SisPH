@@ -46,7 +46,7 @@
                         <a asp-action="Editar" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Editar</a>
                         <form asp-action="CambiarEstado" method="post" class="d-inline">
                             <input type="hidden" name="id" value="@a.Id" />
-                            <input type="hidden" name="activo" value="@(!a.Activo)" />
+                            <input type="hidden" name="activo" value="@(a.Activo ? "false" : "true")" />
                             <button type="submit" class="btn btn-sm @(a.Activo ? "btn-outline-danger" : "btn-outline-success")">
                                 @(a.Activo ? "Baja" : "Activar")
                             </button>

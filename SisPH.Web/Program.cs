@@ -15,6 +15,7 @@ using SisPH.Negocio.Servicios;
 using SisPH.Seguridad;
 using SisPH.Web.Filters;
 using SisPH.Web.Middleware;
+using SisPH.Web.Servicios;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -62,6 +63,7 @@ builder.Services.AddScoped<IServicioMudanzas, ServicioMudanzas>();
 builder.Services.AddScoped<IServicioCuenta, ServicioCuenta>();
 builder.Services.AddScoped<IServicioReportes, ServicioReportes>();
 builder.Services.AddScoped<ForzarCambioPasswordFilter>();
+builder.Services.AddHostedService<ActualizadorEstadosCuotaBackgroundService>();
 
 // 6. Autenticación por cookies estrictas con revalidación en BD (#5 y #12 / OWASP A07)
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

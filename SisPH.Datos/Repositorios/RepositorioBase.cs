@@ -58,4 +58,10 @@ public class RepositorioBase<T> : IRepositorio<T> where T : class
 
         await _contexto.SaveChangesAsync();
     }
+    public async Task ActualizarEstadosAsync(CancellationToken cancellationToken = default)
+    {
+        await _contexto.Database.ExecuteSqlRawAsync(
+            "EXEC dbo.sp_ActualizarEstadosCuota;",
+            cancellationToken);
+    }
 }

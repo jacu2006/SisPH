@@ -144,6 +144,7 @@ public class ServicioCuotas : IServicioCuotas
             return ResultadoOperacion.Error(previa.Mensaje);
 
         await _contexto.EjecutarGenerarCuotasAsync(periodo, presupuesto, tipo.ToString(), vence);
+        await ActualizarEstadosAsync();
 
         await _bitacora.RegistrarAsync(
             adminId,
@@ -171,5 +172,9 @@ public class ServicioCuotas : IServicioCuotas
         }
 
         return ResultadoOperacion.Ok($"Estados y recargos de cuotas actualizados ({recargoAplicado:0.##} %).");
+    }
+    public async Task ActualizarEstadosAsync(CancellationToken cancellationToken = default)
+    {
+        await _repoCuota.ActualizarEstadosAsync(cancellationToken);
     }
 }
